@@ -18,7 +18,7 @@ Q: Given a Brownian motion $W$ on $(\Omega,\mathcal F,\{\mathcal F_t\},\mathbb P
 - A transition density $p(t,x;T,y)$ solving $\partial_Tp=-\partial_y(\beta p)+\tfrac12\partial_{yy}(\gamma^2p)$
 <!-- YW5zOjE= -->
 > A strong solution lives on the given space with the given $W$: it is adapted and satisfies the integral equation path by path. A process built with its own Brownian motion and only matching the law is a weak solution; the Fokker–Planck density describes the law, not the process; dropping the noise solves an ODE.
-> Ref: rules/05_sdes-pdes-feynman-kac.md, Key concepts (Existence and uniqueness); Øksendal (ØK) ch. 5, Theorem 5.2.1
+> Ref: deck class-05, frame "Definition: SDE and strong solution"; rules/05_sdes-pdes-feynman-kac.md, Key concepts (Existence and uniqueness); Øksendal (ØK) Ch. 5, Theorem 5.2.1
 
 Q: Which pair of conditions on $\beta(t,x)$ and $\gamma(t,x)$ guarantees a unique strong solution of $dX=\beta\,dt+\gamma\,dW$ on $[0,T]$ with square-integrable start?
 - $|\beta|+|\gamma|\le C$ (bounded) and $\beta,\gamma$ jointly continuous in $(t,x)$ on $[0,T]\times\mathbb R$
@@ -27,7 +27,7 @@ Q: Which pair of conditions on $\beta(t,x)$ and $\gamma(t,x)$ guarantees a uniqu
 - $|\beta|+|\gamma|\le C(1+|x|)$ and $|\beta(t,x)-\beta(t,y)|+|\gamma(t,x)-\gamma(t,y)|\le D|x-y|$
 <!-- YW5zOjM= -->
 > Global Lipschitz in $x$ gives uniqueness (a Gronwall argument on the difference of two solutions); linear growth prevents explosion in finite time. Continuity alone gives existence of weak solutions at best; quadratic growth allows blow-up (e.g. $\dot x=x^2$); Lipschitz in $t$ does not control two solutions that differ in $x$.
-> Ref: rules/05_sdes-pdes-feynman-kac.md, Key concepts (Existence and uniqueness); Øksendal (ØK) ch. 5, Theorem 5.2.1
+> Ref: deck class-05, frame "Theorem: existence and uniqueness (Øksendal Thm 5.2.1)"; rules/05_sdes-pdes-feynman-kac.md, Key concepts (Existence and uniqueness); Øksendal (ØK) Ch. 5, Theorem 5.2.1
 
 ## formal-setup
 
@@ -38,7 +38,7 @@ Q: Black–Scholes model with rate $r$, volatility $\sigma$, real drift $\alpha$
 - $c(t,x)=\mathbb E^{t,x}[e^{-r(T-t)}(S_T-K)^+]$ under $\mathbb P$, with $dS=\alpha S\,dt+\sigma S\,dW$
 <!-- YW5zOjI= -->
 > The price is a function of the current state $(t,x)$, computed as a discounted expectation under the pricing measure, where the drift is $r$; Feynman–Kac then gives $c_t+rxc_x+\tfrac12\sigma^2x^2c_{xx}=rc$. Discounting the $\mathbb P$-expectation at $r$ or at $\alpha$ mixes measures; keeping only $t=0$ loses the PDE and the hedge $c_x$.
-> Ref: rules/05_sdes-pdes-feynman-kac.md, Key concepts (Feynman–Kac); Shreve II (S-II) ch. 6, 6.4
+> Ref: deck class-05, frame "BSM PDE as a special case (S-II Example 6.4.4)"; rules/05_sdes-pdes-feynman-kac.md, Key concepts (Feynman–Kac); Shreve II (S-II) Ch. 6, 6.4
 
 Q: Let $g(x)=(K-x)^+$ and $\mathcal L_{BS}v=v_t+rxv_x+\tfrac12\sigma^2x^2v_{xx}-rv$. Which system defines the American put value $v(t,x)$?
 - $\mathcal L_{BS}v\le0$, $v\ge g$, and $(\mathcal L_{BS}v)(v-g)=0$, with $v(T,\cdot)=g$
@@ -47,7 +47,7 @@ Q: Let $g(x)=(K-x)^+$ and $\mathcal L_{BS}v=v_t+rxv_x+\tfrac12\sigma^2x^2v_{xx}-
 - $\mathcal L_{BS}v\le0$ and $v\ge g$ only, with no third condition and $v(T,\cdot)=g$
 <!-- YW5zOjA= -->
 > The linear complementarity problem says: the discounted value is a supermartingale ($\mathcal L_{BS}v\le0$), it dominates the payoff, and at every point one of the two holds with equality (continuation or exercise). Without complementarity any larger supersolution qualifies; $\mathcal L_{BS}v=0$ everywhere is the European put, which violates $v\ge g$ deep in the money.
-> Ref: rules/05_sdes-pdes-feynman-kac.md, Key concepts (American put as an LCP); Shreve II (S-II) ch. 8, 8.4
+> Ref: deck class-05, frame "American put as a linear complementarity problem"; rules/05_sdes-pdes-feynman-kac.md, Key concepts (American put as an LCP); Shreve II (S-II) Ch. 8, 8.4
 
 ## conditions
 
@@ -58,7 +58,7 @@ Q: The CIR model is $dr=\kappa(\theta-r)\,dt+\sigma\sqrt r\,dW$ with $\kappa,\th
 - $2\kappa\theta\ge\sigma^2$
 <!-- YW5zOjM= -->
 > The Feller condition compares the pull away from zero, $\kappa\theta$, with the diffusion near zero, $\tfrac12\sigma^2$. Without it the process touches zero (and is reflected); dimensionally $\sigma$ must enter squared, and $\kappa$ alone ignores the level $\theta$.
-> Ref: rules/05_sdes-pdes-feynman-kac.md, Key concepts (Closed forms); Shreve II (S-II) ch. 4, 4.4 (CIR example)
+> Ref: deck class-05, frame "CIR: Feller condition and the transition law"; rules/05_sdes-pdes-feynman-kac.md, Key concepts (Closed forms); Shreve II (S-II) Ch. 4, 4.4 (CIR example)
 
 Q: For the perpetual American put in the Black–Scholes model (rate $r$, volatility $\sigma$, strike $K$), with exercise boundary $L_*$, which conditions pin $L_*$ down and what do they give?
 - Value matching $v(L_*)=K-L_*$ alone, at any trial boundary, giving $L_*=\dfrac{rK}{r+\sigma^2}$
@@ -67,7 +67,7 @@ Q: For the perpetual American put in the Black–Scholes model (rate $r$, volati
 - Smooth pasting $v'(L_*)=-1$ alone, with no value matching, giving $L_*=\dfrac{2rK}{\sigma^2}$
 <!-- YW5zOjE= -->
 > In continuation the ODE is solved by $x^{-2r/\sigma^2}$. Value matching fixes the constant for any trial boundary; smooth pasting (slope $-1$, the payoff's slope) then selects the optimal one, $L_*=\frac{2rK}{2r+\sigma^2}<K$. A slope of $0$ ignores that the payoff $K-x$ has slope $-1$; one condition alone cannot fix two unknowns (the constant and $L_*$).
-> Ref: rules/05_sdes-pdes-feynman-kac.md, Key concepts (American put as an LCP); Shreve II (S-II) ch. 8, 8.3
+> Ref: deck class-05, frame "Perpetual put, step 2: choose the boundary; smooth pasting"; rules/05_sdes-pdes-feynman-kac.md, Key concepts (American put as an LCP); Shreve II (S-II) Ch. 8, 8.3
 
 ## assumptions
 
@@ -78,7 +78,7 @@ Q: The diffusion coefficient of CIR, $\gamma(r)=\sigma\sqrt r$, is not Lipschitz
 - The standard theorem does not apply, but linear growth still gives it; Euler can go negative, so absorb $\hat r$ at $0$
 <!-- YW5zOjI= -->
 > The Lipschitz hypothesis is sufficient, not necessary: for CIR uniqueness comes from Yamada–Watanabe-type results. Numerically, a Gaussian Euler increment can push $\hat r$ below zero at any $\Delta t$, and $\sqrt{\hat r}$ then fails; full truncation uses $\hat r^+$ in drift and diffusion while keeping the unclipped state, which has better bias than reflection or absorption.
-> Ref: rules/05_sdes-pdes-feynman-kac.md, Key concepts (Existence and uniqueness; Euler and Milstein) and Common pitfalls; Glasserman (GL) ch. 6
+> Ref: deck class-05, frame "Beyond Lipschitz: the square-root diffusion (CIR)"; rules/05_sdes-pdes-feynman-kac.md, Key concepts (Existence and uniqueness; Euler and Milstein) and Common pitfalls; Glasserman (GL) Ch. 6
 
 Q: Feynman–Kac assumes that $f(t,x)=\mathbb E^{t,x}[e^{-\int_t^Tr\,du}h(X_T)]$ is $C^{1,2}$ and satisfies growth/integrability conditions. What do these assumptions buy?
 - They make the PDE solution in that growth class unique, so it equals the expectation
@@ -87,7 +87,7 @@ Q: Feynman–Kac assumes that $f(t,x)=\mathbb E^{t,x}[e^{-\int_t^Tr\,du}h(X_T)]$
 - They make the generator self-adjoint, so the forward and backward equations coincide
 <!-- YW5zOjA= -->
 > $C^{1,2}$ lets Itô–Doeblin be applied to $f(t,X_t)$, and growth conditions make the local martingale a true martingale; together they identify the PDE solution with the expectation. Without them the PDE can have other (fast-growing) solutions. The Markov property comes from the SDE itself, and linearity of the PDE does not depend on these conditions.
-> Ref: rules/05_sdes-pdes-feynman-kac.md, Key concepts (Feynman–Kac) and Common pitfalls; Shreve II (S-II) ch. 6, 6.4
+> Ref: deck class-05, frame "Proof of Feynman–Kac, step 3: why the dt term vanishes"; rules/05_sdes-pdes-feynman-kac.md, Key concepts (Feynman–Kac) and Common pitfalls; Shreve II (S-II) Ch. 6, 6.4
 
 ## formal-results
 
@@ -98,7 +98,7 @@ Q: Which statement of the discounted Feynman–Kac theorem is correct, for $dX=\
 - $f=\mathbb E^{t,x}[e^{-\int_t^Tr\,du}h(X_T)]$ solves $f_t+\beta f_x+\tfrac12\gamma^2f_{xx}-rf=0$, $f(0,x)=h(x)$
 <!-- YW5zOjI= -->
 > $e^{-\int_0^tr}f(t,X_t)$ is a martingale, so its $dt$ term $-rf+f_t+\beta f_x+\tfrac12\gamma^2f_{xx}$ vanishes. The generator carries $\gamma^2$ (from $dX\,dX$), discounting gives $-rf$, and the condition is terminal: the payoff is known at $T$ and the PDE runs backward.
-> Ref: rules/05_sdes-pdes-feynman-kac.md, Key concepts (Feynman–Kac); Shreve II (S-II) ch. 6, Theorem 6.4.3
+> Ref: deck class-05, frame "Theorem: discounted Feynman–Kac (S-II Theorem 6.4.3)"; rules/05_sdes-pdes-feynman-kac.md, Key concepts (Feynman–Kac); Shreve II (S-II) Ch. 6, Theorem 6.4.3
 
 Q: With step $h$, strong order $p_s$ means $\mathbb E|X_T-\hat X_T|\le Ch^{p_s}$ and weak order $p_w$ means $|\mathbb Ef(X_T)-\mathbb Ef(\hat X_T)|\le Ch^{p_w}$ for smooth $f$. Under smoothness, which orders hold?
 - Euler $p_s=1,\ p_w=1$; Milstein $p_s=1,\ p_w=2$
@@ -107,7 +107,7 @@ Q: With step $h$, strong order $p_s$ means $\mathbb E|X_T-\hat X_T|\le Ch^{p_s}$
 - Euler $p_s=\tfrac12,\ p_w=1$; Milstein $p_s=1,\ p_w=2$
 <!-- YW5zOjE= -->
 > The Milstein correction $\tfrac12\gamma\gamma_x h(Z^2-1)$ fixes the pathwise error and raises strong order to $1$, but adds nothing to weak order, which is already $1$ for Euler. Hence for plain prices Milstein buys nothing; it matters for pathwise quantities (path-dependent payoffs, pathwise Greeks, multilevel MC).
-> Ref: rules/05_sdes-pdes-feynman-kac.md, Key concepts (Euler and Milstein); Glasserman (GL) ch. 6
+> Ref: deck class-05, frame "Strong and weak order: definitions and theorems"; rules/05_sdes-pdes-feynman-kac.md, Key concepts (Euler and Milstein); Glasserman (GL) Ch. 6
 
 ## empirics
 
@@ -118,7 +118,7 @@ Q: A lab measures the strong error of Euler for GBM, $\mathbb E|S_T-\hat S_T|$, 
 - Sum fine increments into coarse ones (same path at every $h$), keep MC error well below the bias, expect slope $\tfrac12$
 <!-- YW5zOjM= -->
 > Strong error compares paths, so exact and approximate solutions must share the Brownian increments (coarse increments are sums of fine ones). Fresh normals measure the spread of two independent draws, which does not shrink with $h$; slopes fitted where statistical error dominates are flat and wrong; one path gives no expectation at all.
-> Ref: rules/05_sdes-pdes-feynman-kac.md, Key concepts (Euler and Milstein) and Common pitfalls; Glasserman (GL) ch. 6
+> Ref: deck class-05, frame "Worked example 6: measuring Euler and Milstein orders — design"; rules/05_sdes-pdes-feynman-kac.md, Key concepts (Euler and Milstein) and Common pitfalls; Glasserman (GL) Ch. 6
 
 Q: A Crank–Nicolson solver for the Black–Scholes call is tested against the closed form on grids $(\Delta\tau,\Delta S)$. Which test is correct?
 - Refine $\Delta\tau$ and $\Delta S$ together, with a few Rannacher steps and $K$ on a node, and check a slope near $2$
@@ -127,4 +127,4 @@ Q: A Crank–Nicolson solver for the Black–Scholes call is tested against the 
 - Refine both, but first raise $\Delta\tau$ until $\Delta\tau>\Delta S^2/\sigma^2$, the condition CN needs for stability
 <!-- YW5zOjA= -->
 > CN has error $O(\Delta\tau^2+\Delta S^2)$, so both steps must shrink together to see slope $2$; at fixed $\Delta S$ the spatial error floors the curve. The kink of the payoff causes oscillations unless damped by Rannacher steps and the strike is placed on a node or midway. CN is unconditionally stable; $\Delta\tau\le\Delta S^2/\sigma^2$-type bounds are for the explicit scheme.
-> Ref: rules/05_sdes-pdes-feynman-kac.md, Key concepts (Crank–Nicolson) and Common pitfalls; Hull (HU) 21.8; Duffy (DU) ch. 20–21
+> Ref: deck class-05, frame "Empirical side 3: benchmarks for PDE prices"; rules/05_sdes-pdes-feynman-kac.md, Key concepts (Crank–Nicolson) and Common pitfalls; Hull (HU) 21.8; Duffy (DU) Ch. 20–21

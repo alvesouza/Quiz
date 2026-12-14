@@ -1,31 +1,42 @@
 ---
 quiz: "Class 16 — Bayesian calibration and filtering: derivations"
 tags:
+  foundations: "Foundations: Bayes and MCMC convergence"
   mcmc: "Metropolis–Hastings and Gibbs"
   pf: "Particle filters and PMMH"
   diag: "Diagnostics and posterior prediction"
 ---
 
+## foundations
+
+Q: Parameters $\vartheta\in\Theta$ have prior density $p(\vartheta)$ and the data $y$ have likelihood $L(\vartheta)=p(y\mid\vartheta)$. Which statement of Bayes' theorem, with its hypothesis and its consequence for MCMC, is correct?
+- $p(\vartheta\mid y)=L(\vartheta)p(\vartheta)/p(y)$ provided $0<p(y)=\int_\Theta Lp\,d\vartheta<\infty$, which an improper prior may break; samplers need it only up to $p(y)$
+- $p(\vartheta\mid y)=L(\vartheta)p(\vartheta)/p(y)$ for any prior, proper or not, since dividing by $p(y)$ always gives a proper density; samplers need the exact value of $p(y)$
+- $p(\vartheta\mid y)=L(\vartheta)/p(y)$ provided the prior is flat, which makes the prior choice irrelevant to the inference; samplers need the posterior only up to $p(y)$
+- $p(\vartheta\mid y)=p(\vartheta)\,p(y)/L(\vartheta)$ provided $L>0$ everywhere on $\Theta$; samplers need the posterior only up to the multiplicative constant $L$
+<!-- YW5zOjA= -->
+> The joint density of $(\vartheta,y)$ is $L(\vartheta)p(\vartheta)$ and its $y$-marginal is $p(y)$; the posterior is joint over marginal, which needs $p(y)$ finite and positive. A flat prior on an unbounded parameter (e.g. $\kappa\in\mathbb R$) can make $p(y)$ infinite, so the "posterior" is improper. Because MH, Gibbs and PMMH use only ratios $\pi(\vartheta')/\pi(\vartheta)$, the unknown $p(y)$ cancels. A flat prior is still a prior choice (on a given scale), not its absence.
+> Ref: deck class-16, frames "Theorem: Bayes' theorem for densities" and "Definition: posterior summaries and the predictive"; rules/16_bayesian-capstone.md, Key concepts (Bayes); Greenberg Part II; Särkkä–Svensson, Ch. 2 (Bayesian Inference)
+
+Q: A Markov chain $(\vartheta_t)$ has invariant law $\pi$, $\bar g_S=\frac1S\sum_{t\le S}g(\vartheta_t)$ estimates $\mathbb E_\pi g$, $\sigma_g^2=\operatorname{Var}_\pi g$ and $\rho_k$ are the stationary autocorrelations of $g(\vartheta_t)$. Which statement of the ergodic theorem and the MCMC central limit theorem, with their hypotheses, is correct?
+- Invariance of $\pi$ alone gives $\bar g_S\to\mathbb E_\pi g$ from any start; a CLT then holds with variance $\sigma_g^2/S$, exactly as for i.i.d. draws from $\pi$
+- Irreducibility and aperiodicity give $\bar g_S\to\mathbb E_\pi g$ from any start; the CLT then needs nothing more, with the variance $\sigma_g^2(1+\sum_k\rho_k)/S$
+- Irreducibility and aperiodicity give $\bar g_S\to\mathbb E_\pi g$ only from a start drawn from $\pi$ itself; a CLT then holds with the variance $\sigma_g^2/S$
+- Irreducible, aperiodic (Harris) chains give $\bar g_S\to\mathbb E_\pi g$ from any start; geometric ergodicity plus moments give a CLT with variance $\sigma_g^2\tau/S$
+<!-- YW5zOjM= -->
+> The ergodic theorem needs $\pi$-invariance *and* irreducibility and aperiodicity (Harris recurrence on continuous spaces): then the start does not matter, which is what justifies discarding a warm-up rather than starting in $\pi$. The CLT needs more, geometric ergodicity with $\mathbb E_\pi|g|^{2+\delta}<\infty$ (or reversibility with a finite variance), and its variance carries the inefficiency factor $\tau=1+2\sum_{k\ge1}\rho_k$, counting lags $\pm k$; hence $\text{ESS}=S/\tau$. A reducible chain can have many invariant laws, and a periodic one oscillates.
+> Ref: deck class-16, frames "Definition: irreducible, aperiodic; Greenberg's convergence theorems" and "Theorem: ergodic theorem and the MCMC central limit theorem"; rules/16_bayesian-capstone.md, Key concepts (Diagnostics); Greenberg Ch. 6 (Basics of Markov Chains), Ch. 7 (7.3)
+
 ## mcmc
 
-Q: A Metropolis–Hastings chain targets $p(\theta\mid y)\propto p(y\mid\theta)\,p(\theta)$ with an asymmetric proposal $q(\theta'\mid\theta)$. From the current $\theta$, which acceptance probability for the proposal $\theta'$ satisfies detailed balance?
-- $\alpha=\min\Big\{1,\frac{p(y\mid\theta')\,p(\theta')\,q(\theta'\mid\theta)}{p(y\mid\theta)\,p(\theta)\,q(\theta\mid\theta')}\Big\}$
-- $\alpha=\min\Big\{1,\frac{p(y\mid\theta')\,q(\theta\mid\theta')}{p(y\mid\theta)\,q(\theta'\mid\theta)}\Big\}$, since the prior is absorbed by $q$
-- $\alpha=\min\Big\{1,\frac{p(y\mid\theta')\,p(\theta')}{p(y\mid\theta)\,p(\theta)}\Big\}$, since $q$ cancels in the ratio
-- $\alpha=\min\Big\{1,\frac{p(y\mid\theta')\,p(\theta')\,q(\theta\mid\theta')}{p(y\mid\theta)\,p(\theta)\,q(\theta'\mid\theta)}\Big\}$
-<!-- YW5zOjM= -->
-> With $K(\theta,\theta')=q(\theta'\mid\theta)\alpha(\theta,\theta')$, the last option gives $\pi(\theta)K(\theta,\theta')=\min\{\pi(\theta)q(\theta'\mid\theta),\pi(\theta')q(\theta\mid\theta')\}$, symmetric in $(\theta,\theta')$: detailed balance. The first option inverts the Hastings correction; dropping $q$ is valid only for symmetric proposals (random walk); dropping the prior targets the likelihood, not the posterior.
-> Ref: rules/16_bayesian-capstone.md, Key concepts (Metropolis–Hastings (Greenberg ch. 7; KPT 11.3)); Greenberg ch. 7 Simulation by MCMC Methods; Koop–Poirier–Tobias 11.3 Gibbs and MH
-> Similar: rules/16_bayesian-capstone.md, Self-check question 1
-
-Q: The prior is specified on $\kappa>0$ as $\pi_\kappa$, but the random-walk chain runs on $\phi=\ln\kappa$. Which log target in $\phi$ keeps the intended prior?
-- $\ln\pi_\phi(\phi)=\ln\pi_\kappa(e^\phi)+\phi$ (plus the log-likelihood)
-- $\ln\pi_\phi(\phi)=\ln\pi_\kappa(e^\phi)-\phi$ (plus the log-likelihood)
-- $\ln\pi_\phi(\phi)=\ln\pi_\kappa(e^\phi)$ (plus the log-likelihood)
-- $\ln\pi_\phi(\phi)=\ln\pi_\kappa(\phi)+e^\phi$ (plus the log-likelihood)
+Q: Data $y_1,\dots,y_T$ are i.i.d. $N(\theta_1,\theta_2^{-1})$ with known precision $\theta_2$, the prior is $\theta_1\sim N(\underline\mu,\underline h^{-1})$, $\bar y$ is the sample mean and $h=T\theta_2$. Which posterior of $\theta_1$, and which predictive variance of a new draw $\tilde y$, are correct?
+- $\theta_1\mid y\sim N\Big(\frac{\underline h\,\underline\mu+h\bar y}{\underline h+h},\frac1{\underline h+h}\Big)$ and $\operatorname{Var}(\tilde y\mid y)=\frac1{\underline h+h}+\frac1{\theta_2}$
+- $\theta_1\mid y\sim N\Big(\frac{\underline h\,\underline\mu+h\bar y}{\underline h+h},\frac1{\underline h+h}\Big)$ and $\operatorname{Var}(\tilde y\mid y)=\frac1{\theta_2}$, the shock variance alone
+- $\theta_1\mid y\sim N\Big(\frac{\underline\mu+\bar y}{2},\frac1{\underline h}+\frac1h\Big)$ and $\operatorname{Var}(\tilde y\mid y)=\frac1{\underline h}+\frac1h+\frac1{\theta_2}$
+- $\theta_1\mid y\sim N\Big(\frac{h\,\underline\mu+\underline h\bar y}{\underline h+h},\frac1{\underline h+h}\Big)$ and $\operatorname{Var}(\tilde y\mid y)=\frac1{\underline h+h}+\frac1{\theta_2}$
 <!-- YW5zOjA= -->
-> Change of variables: $\pi_\phi(\phi)=\pi_\kappa(e^\phi)\,|d\kappa/d\phi|=\pi_\kappa(e^\phi)e^\phi$, so the log adds $\phi=\ln\kappa$. Omitting the Jacobian silently changes the prior (towards small $\kappa$); subtracting it uses the inverse map's derivative. The same logic adds $\ln(1-\tanh^2\psi)$ for $\rho=\tanh\psi$.
-> Ref: rules/16_bayesian-capstone.md, Key concepts (Metropolis–Hastings: unconstrained scale and log-Jacobian); deck class-16, "Reparameterise, and remember the Jacobian"; Greenberg ch. 7 Simulation by MCMC Methods
+> Completing the square in $\theta_1$: precisions add, $\bar h=\underline h+h$, and the mean is the precision-weighted average of the prior mean and $\bar y$; as $T\to\infty$ the data weight $h/\bar h\to1$. A new draw is $\tilde y=\theta_1+\varepsilon$ with independent parts, so its predictive variance is parameter uncertainty $\bar h^{-1}$ plus shock variance $\theta_2^{-1}$. Plugging in a point estimate keeps only $\theta_2^{-1}$, which is why plug-in bands are too narrow. Swapping the weights trusts the noisier source; adding variances is the marginal law of $\bar y$, not the posterior.
+> Ref: deck class-16, frames "Theorem: normal–normal conjugacy (KPT Exercise 2.3)" and "Proof of normal–normal conjugacy (2/2): marginal and predictive"; rules/16_bayesian-capstone.md, Key concepts (Bayes; Posterior-predictive pricing); Koop–Poirier–Tobias, Exercise 2.3
 
 Q: The Vasicek AR(1) form $y=X\beta+\epsilon$ ($y_t=r_{t+\Delta}$, $x_t=(1,r_t)^\top$, $\beta=(a,b)^\top$, $n$ observations, $\epsilon\sim N(0,s^2I)$) has prior $s^2\sim\text{IG}(\alpha_0,\delta_0)$. Which is the Gibbs full conditional of $s^2$?
 - $s^2\mid\beta,y\sim\text{IG}\big(\alpha_0+n,\ \delta_0+\tfrac12(y-X\beta)^\top(y-X\beta)\big)$
@@ -34,7 +45,7 @@ Q: The Vasicek AR(1) form $y=X\beta+\epsilon$ ($y_t=r_{t+\Delta}$, $x_t=(1,r_t)^
 - $s^2\mid\beta,y\sim\text{IG}\big(\alpha_0+\tfrac n2,\ \delta_0+\tfrac12(y-X\beta_0)^\top(y-X\beta_0)\big)$
 <!-- YW5zOjI= -->
 > The Gaussian likelihood is $\propto(s^2)^{-n/2}\exp\{-\frac{1}{2s^2}(y-X\beta)^\top(y-X\beta)\}$; times the IG kernel $(s^2)^{-\alpha_0-1}e^{-\delta_0/s^2}$ it adds $n/2$ to the shape and half the residual sum of squares to the scale. Adding $n$ double-counts the shape; the scale cannot contain $s^2$, the variable being drawn; residuals at the prior mean $\beta_0$ ignore the current $\beta$ draw.
-> Ref: rules/16_bayesian-capstone.md, Key concepts (Gibbs); deck class-16, "Gibbs sampling for a Vasicek AR(1)"; Greenberg ch. 7 Simulation by MCMC Methods; Koop–Poirier–Tobias 11.3
+> Ref: deck class-16, frames "Theorem: the normal linear regression under a conditionally conjugate prior", "Proof of the full conditionals" and "Gibbs for Vasicek, and data augmentation for coarse data"; rules/16_bayesian-capstone.md, Key concepts (Gibbs); Greenberg Ch. 7 (Simulation by MCMC Methods); Koop–Poirier–Tobias 11.3
 > Similar: rules/16_bayesian-capstone.md, Self-check question 2
 
 Q: In the Vasicek AR(1) regression $y=X\beta+\epsilon$, $\epsilon\sim N(0,s^2I)$, the prior is $\beta\sim N(\beta_0,B_0)$. Given $s^2$, which posterior $\beta\mid s^2,y\sim N(\beta_1,B_1)$ is correct?
@@ -44,8 +55,26 @@ Q: In the Vasicek AR(1) regression $y=X\beta+\epsilon$, $\epsilon\sim N(0,s^2I)$
 - $B_1=\big(B_0^{-1}+s^2X^\top X\big)^{-1}$ and $\beta_1=B_1\big(B_0^{-1}\beta_0+s^2X^\top y\big)$
 <!-- YW5zOjE= -->
 > Completing the square in $\beta$: precisions add ($B_0^{-1}+X^\top X/s^2$), and the mean is the precision-weighted combination of prior mean and data. Adding covariances instead of precisions is the classic slip; multiplying by $s^2$ instead of dividing treats it as a precision; the third option drops the weights. Each draw maps to $\kappa=-\ln b/\Delta$, $\theta=a/(1-b)$, $\sigma^2=2\kappa s^2/(1-b^2)$.
-> Ref: rules/16_bayesian-capstone.md, Key concepts (Gibbs); deck class-16, "Gibbs sampling for a Vasicek AR(1)"; Greenberg ch. 7 Simulation by MCMC Methods; Koop–Poirier–Tobias 11.3
+> Ref: deck class-16, frames "Theorem: the normal linear regression under a conditionally conjugate prior" and "Proof of the full conditionals"; rules/16_bayesian-capstone.md, Key concepts (Gibbs); Greenberg Ch. 7 (Simulation by MCMC Methods); Koop–Poirier–Tobias 11.3
 > Similar: rules/16_bayesian-capstone.md, Self-check question 2
+
+Q: A random-walk Metropolis chain targets $\pi=N(0,1)$ with proposals $\vartheta'=\vartheta+sZ$, $Z\sim N(0,1)$, and runs in stationarity. Which is the mean acceptance probability $A(s)=\mathbb E\min\{1,\pi(\vartheta')/\pi(\vartheta)\}$, and how does it behave in the step size $s$?
+- $A(s)=\frac2\pi\arctan\frac s2$, rising from 0 toward 1 as the step $s$ grows
+- $A(s)=\frac2\pi\arctan\frac1s$, falling from 1 toward 0 as the step $s$ grows
+- $A(s)=\frac1\pi\arctan\frac2s$, falling from $\frac12$ toward 0 as the step $s$ grows
+- $A(s)=\frac2\pi\arctan\frac2s$, falling from 1 toward 0 as the step $s$ grows
+<!-- YW5zOjM= -->
+> By symmetry $A=2\Pr(\pi(X)>\pi(X'))$ with $X'\sim\pi$, $X=X'+sZ$, i.e. $U=sZ$ and $V=2X'+sZ$ of opposite signs; they are centred bivariate normal with correlation $c=s/\sqrt{4+s^2}$, and the orthant probability gives $A=1-\frac2\pi\arcsin c=\frac2\pi\arctan\frac2s$. Tiny steps are almost always accepted but barely move; huge steps are almost always rejected; both give high autocorrelation, so $s$ is tuned for a moderate rate. An acceptance that rises with $s$ inverts the trade-off.
+> Ref: deck class-16, frames "Proposition: random-walk acceptance rate on $N(0,1)$" and "Acceptance versus step size"; rules/16_bayesian-capstone.md, Key concepts (Metropolis–Hastings (Greenberg Ch. 7; KPT 11.3)); Greenberg Ch. 7
+
+Q: A Gibbs sampler targets $(\theta_1,\theta_2)\sim N\big(0,\begin{psmallmatrix}1&\rho\\\rho&1\end{psmallmatrix}\big)$, $|\rho|<1$, drawing $\theta_1\mid\theta_2$ and then $\theta_2\mid\theta_1$ each sweep. Which process does the chain of $\theta_1$ follow, and which inefficiency factor $\tau=1+2\sum_{k\ge1}\rho_k$ results?
+- An AR(1) with coefficient $\rho^2$ and stationary law $N(0,1)$, so $\tau=\frac{1+\rho^2}{1-\rho^2}$
+- An AR(1) with coefficient $\rho$ and stationary law $N(0,1)$, so $\tau=\frac{1+\rho}{1-\rho}$
+- An AR(1) with coefficient $\rho^2$ and stationary law $N(0,1-\rho^2)$, so $\tau=\frac1{1-\rho^2}$
+- I.i.d. draws from $N(0,1)$, since each full conditional is sampled exactly, so $\tau=1$ for all $\rho$
+<!-- YW5zOjA= -->
+> The conditionals are $\theta_1\mid\theta_2\sim N(\rho\theta_2,1-\rho^2)$ and symmetrically, so one sweep gives $\theta_1^{(r+1)}=\rho^2\theta_1^{(r)}+$ noise of variance $(1-\rho^2)(1+\rho^2)=1-\rho^4$; the stationary variance is $(1-\rho^4)/(1-\rho^4)=1$ and the autocorrelations are $\rho^{2k}$, so $\tau=\frac{1+\rho^2}{1-\rho^2}$ (9.5 at $\rho=0.9$, about 1000 at $0.999$). Exact conditional draws do not make the chain i.i.d.: Gibbs moves along the axes and crawls along a thin ridge. Remedy: block correlated parameters or reparametrise.
+> Ref: deck class-16, frames "Proposition: Gibbs on a correlated normal mixes like an AR(1)" and "Worked example 5: Gibbs on a correlated posterior (KPT 11.7; L16 Q5)"; rules/16_bayesian-capstone.md, Key concepts (Gibbs); Koop–Poirier–Tobias, Exercise 11.7
 
 ## pf
 
@@ -56,56 +85,24 @@ Q: In the SV model $y_t=e^{h_t/2}\varepsilon_t$, $h_t=\mu+\phi(h_{t-1}-\mu)+\sig
 - $w_t^{(i)}=N\big(y_t;0,e^{h_t^{(i)}}\big)$ and $\ln\hat p=\sum_t\ln\big(\frac1N\sum_iw_t^{(i)}\big)$
 <!-- YW5zOjM= -->
 > Given $h_t$, $y_t\sim N(0,e^{h_t})$: $e^{h_t/2}$ is the standard deviation, not the variance. Each likelihood increment $p(y_t\mid y_{1:t-1})$ is approximated by the *average* weight, and the log-likelihood sums the logs of those averages. Averaging log-weights computes something else (a lower, biased quantity); weighting by the state transition uses the proposal as if it were the observation density.
-> Ref: rules/16_bayesian-capstone.md, Key concepts (Stochastic volatility model and the bootstrap particle filter); deck class-16, "Bootstrap particle filter"; Greenberg ch. 10 (Time Series)
+> Ref: deck class-16, frames "A stochastic-volatility model needs a filter" and "The bootstrap particle filter"; rules/16_bayesian-capstone.md, Key concepts (Stochastic volatility model and the bootstrap particle filter); Särkkä–Svensson, Ch. 11 (11.5 Particle Filter); Greenberg Ch. 10 (Time Series)
 
-Q: A bootstrap particle filter returns a likelihood estimate $\hat p=\hat p(y_{1:T}\mid\theta)$ of the true $p=p(y_{1:T}\mid\theta)$. Which pair of statements holds?
-- $\mathbb E[\ln\hat p]=\ln p$ and $\mathbb E[\hat p]\le p$, by Jensen applied to $\exp$
-- $\mathbb E[\hat p]=p$ and $\mathbb E[\ln\hat p]\ge\ln p$, by Jensen applied to $\ln$
-- $\mathbb E[\hat p]=p$ and $\mathbb E[\ln\hat p]\le\ln p$, by Jensen applied to $\ln$
-- $\mathbb E[\hat p]=p\,e^{\frac12\operatorname{Var}(\ln\hat p)}$ and $\mathbb E[\ln\hat p]=\ln p$, by a lognormal fit
-<!-- YW5zOjI= -->
-> The product of average weights is unbiased for the likelihood (Del Moral). Since $\ln$ is concave, $\mathbb E[\ln\hat p]\le\ln\mathbb E[\hat p]=\ln p$: the log is biased downward, and the gap grows with $\operatorname{Var}(\ln\hat p)$. The reversed inequality gets the concavity backwards. Unbiasedness of $\hat p$, not of $\ln\hat p$, is what PMMH needs.
-> Ref: rules/16_bayesian-capstone.md, Key concepts (Stochastic volatility model and the bootstrap particle filter; PMMH)
-> Similar: rules/16_bayesian-capstone.md, Self-check question 3
-
-Q: Particle-marginal MH replaces the likelihood with an unbiased particle estimate $\hat L(\vartheta)$; the prior is $p(\vartheta)$ and the proposal $q(\vartheta'\mid\vartheta)$. Which implementation targets the exact posterior?
-- $\alpha=\min\Big\{1,\frac{\hat L(\vartheta')p(\vartheta')q(\vartheta\mid\vartheta')}{\hat L(\vartheta)p(\vartheta)q(\vartheta'\mid\vartheta)}\Big\}$ with $\hat L(\vartheta)$ stored from when $\vartheta$ was accepted
-- $\alpha=\min\Big\{1,\frac{\hat L(\vartheta')p(\vartheta')q(\vartheta\mid\vartheta')}{\hat L(\vartheta)p(\vartheta)q(\vartheta'\mid\vartheta)}\Big\}$ with $\hat L(\vartheta)$ re-estimated by a fresh filter each step
-- $\alpha=\min\Big\{1,\frac{\hat L(\vartheta')p(\vartheta')}{\hat L(\vartheta)p(\vartheta)}\Big\}$ for any proposal $q$, symmetric or not, with $\hat L(\vartheta)$ stored from when $\vartheta$ was accepted
-- $\alpha=\min\Big\{1,\frac{\ln\hat L(\vartheta')\,p(\vartheta')q(\vartheta\mid\vartheta')}{\ln\hat L(\vartheta)\,p(\vartheta)q(\vartheta'\mid\vartheta)}\Big\}$ with $\hat L(\vartheta)$ stored from when $\vartheta$ was accepted
-<!-- YW5zOjA= -->
-> The pseudo-marginal argument works on the extended space of $(\vartheta,\text{random numbers})$: the current state carries its own estimate, which must be kept. Re-estimating it each step changes the target and makes the chain look better mixed than it is. Dropping $q$ is valid only for symmetric proposals; putting $\ln\hat L$ in a ratio of densities is meaningless. Tune $N$ so that $\operatorname{Var}(\ln\hat L)\approx1$.
-> Ref: rules/16_bayesian-capstone.md, Key concepts (PMMH (particle-marginal MH)) and Common pitfalls; deck class-16, "Particle-marginal Metropolis–Hastings (PMMH)"
-> Similar: rules/16_bayesian-capstone.md, Self-check question 4
+Q: A state-space model has transition density $f(x_t\mid x_{t-1})$, measurement density $g(y_t\mid x_t)$ and filtering densities $p_t(x_t)=p(x_t\mid y_{1:t})$. Which predict–update recursion and likelihood factorisation are correct?
+- $p(x_t\mid y_{1:t-1})=\int f(x_t\mid x_{t-1})p_{t-1}(x_{t-1})dx_{t-1}$, $p_t\propto g(y_t\mid x_t)p(x_t\mid y_{1:t-1})$, $p(y_{1:T})=\prod_tg(y_t\mid\hat x_t)$ at filtered means $\hat x_t$
+- $p(x_t\mid y_{1:t-1})=\int f(x_t\mid x_{t-1})p_{t-1}(x_{t-1})dx_{t-1}$, $p_t\propto g(y_t\mid x_t)p(x_t\mid y_{1:t-1})$, $p(y_{1:T})=\prod_tp(y_t\mid y_{1:t-1})$
+- $p(x_t\mid y_{1:t-1})=\int g(y_t\mid x_t)p_{t-1}(x_{t-1})dx_{t-1}$, $p_t\propto f(x_t\mid x_{t-1})p(x_t\mid y_{1:t-1})$, $p(y_{1:T})=\prod_tp(y_t\mid y_{1:t-1})$
+- $p(x_t\mid y_{1:t-1})=\int f(x_t\mid x_{t-1})p_{t-1}(x_{t-1})dx_{t-1}$, $p_t\propto g(y_t\mid x_t)p(x_t\mid y_{1:t-1})$, $p(y_{1:T})=\prod_t\int g(y_t\mid x_t)p_t(x_t)dx_t$
+<!-- YW5zOjE= -->
+> Predict is Chapman–Kolmogorov, using that $x_t$ is independent of $y_{1:t-1}$ given $x_{t-1}$; update is Bayes with the predicted density as prior and $g$ as likelihood, using that $y_t$ is independent of the past given $x_t$; the factorisation is the chain rule, each factor being $\int g\,p(x_t\mid y_{1:t-1})dx_t$ under the *predicted*, not the filtered, density. Plugging in $\hat x_t$ ignores state uncertainty. Linear Gaussian $f,g$ give the Kalman filter; otherwise particles approximate $p_t$, and the average weight estimates each factor.
+> Ref: deck class-16, frames "Theorem: the filtering recursion" and "The bootstrap particle filter"; rules/16_bayesian-capstone.md, Key concepts (Stochastic volatility model and the bootstrap particle filter); Särkkä–Svensson, Ch. 6 (6.2 Bayesian Filtering Equations)
 
 ## diag
 
-Q: With $m$ chains of length $n$ for a scalar $\psi$, within-chain variance $W=\frac1m\sum_js_j^2$ and between-chain variance $B=\frac n{m-1}\sum_j(\bar\psi_j-\bar\psi)^2$, which is the potential scale reduction factor?
-- $\hat R=\sqrt{W/\widehat{\operatorname{Var}}^+}$ with $\widehat{\operatorname{Var}}^+=\frac{n-1}{n}W+\frac1nB$
-- $\hat R=\sqrt{\widehat{\operatorname{Var}}^+/W}$ with $\widehat{\operatorname{Var}}^+=\frac{n-1}{n}W+\frac1nB$
-- $\hat R=\sqrt{\widehat{\operatorname{Var}}^+/W}$ with $\widehat{\operatorname{Var}}^+=\frac{n-1}{n}B+\frac1nW$
-- $\hat R=\widehat{\operatorname{Var}}^+/B$ with $\widehat{\operatorname{Var}}^+=\frac{n-1}{n}W+\frac1nB$
-<!-- YW5zOjE= -->
-> $\widehat{\operatorname{Var}}^+$ is a pooled estimate that overstates the posterior variance when chains have not mixed, while $W$ understates it; their ratio's square root exceeds 1 until the chains agree (target $\hat R<1.01$, computed on split chains). The inverted ratio is below 1 and hides the problem; swapping the weights of $W$ and $B$ puts almost all weight on between-chain spread.
-> Ref: rules/16_bayesian-capstone.md, Key concepts (Diagnostics); deck class-16, "Convergence diagnostics"; Greenberg ch. 6 Basics of Markov Chains
-> Similar: rules/16_bayesian-capstone.md, Self-check question 6
-
-Q: From $S$ post-warm-up draws with lag-$k$ autocorrelations $\rho_k$ and posterior standard deviation $\text{sd}$, which effective sample size and Monte Carlo standard error of the posterior mean are correct?
-- $\text{ESS}=S\,(1+2\sum_{k\ge1}\rho_k)$ and $\text{MCSE}=\text{sd}/\sqrt{\text{ESS}}$
-- $\text{ESS}=S/(1+2\sum_{k\ge1}\rho_k)$ and $\text{MCSE}=\text{sd}/\text{ESS}$
-- $\text{ESS}=S/(1+\sum_{k\ge1}\rho_k)$ and $\text{MCSE}=\text{sd}/\sqrt{\text{ESS}}$
-- $\text{ESS}=S/(1+2\sum_{k\ge1}\rho_k)$ and $\text{MCSE}=\text{sd}/\sqrt{\text{ESS}}$
-<!-- YW5zOjM= -->
-> The variance of a mean of autocorrelated draws is $\frac{\text{sd}^2}{S}(1+2\sum_k\rho_k)$ (the factor 2 counts both lags $\pm k$), so ESS is $S$ divided by that inflation and the MCSE is $\text{sd}/\sqrt{\text{ESS}}$. Multiplying would make positive autocorrelation *increase* information; dropping the square root confuses a standard error with a variance. A high ESS says nothing about identification: a wide posterior stays wide.
-> Ref: rules/16_bayesian-capstone.md, Key concepts (Diagnostics); Greenberg ch. 6 Basics of Markov Chains
-> Similar: rules/16_bayesian-capstone.md, Self-check question 6
-
-Q: Posterior draws $\theta^{(s)}\sim p(\theta\mid y)$ are available for a pricing model, and $\tilde y$ is a future quantity (a 1-year rate, an exotic price). Which posterior predictive and Monte Carlo approximation are correct?
-- $p(\tilde y\mid y)=p(\tilde y\mid\hat\theta)$ at the posterior mean $\hat\theta$, then quantiles of the draws $\tilde y^{(s)}\sim p(\tilde y\mid\hat\theta)$
-- $p(\tilde y\mid y)=\int p(\tilde y\mid\theta)\,p(\theta\mid y)\,d\theta$, one $\tilde y^{(s)}\sim p(\tilde y\mid\theta^{(s)})$ per posterior draw
-- $p(\tilde y\mid y)=\int p(\tilde y\mid\theta)\,p(\theta)\,d\theta$, one $\tilde y^{(s)}\sim p(\tilde y\mid\theta^{(s)})$ per prior draw $\theta^{(s)}\sim p(\theta)$
-- $p(\tilde y\mid y)=\int p(y\mid\theta)\,p(\theta\mid\tilde y)\,d\theta$, one $\tilde y^{(s)}$ drawn for each posterior draw $\theta^{(s)}$
-<!-- YW5zOjE= -->
-> The predictive integrates the sampling model over the posterior, and one draw of $\tilde y$ per $\theta^{(s)}$ samples it; the spread of $V(\theta^{(s)})$ is parameter (calibration) risk, not a bid–ask. Plugging in $\hat\theta$ discards that uncertainty; integrating against the prior gives the *prior* predictive, used for prior checks; the last option reverses the roles of data and prediction.
-> Ref: rules/16_bayesian-capstone.md, Key concepts (Bayes; Posterior-predictive pricing); Greenberg ch. 5 Classical Simulation
-> Similar: rules/16_bayesian-capstone.md, Self-check question 7
+Q: In stationarity an MCMC output series $g(\vartheta_t)$ has autocorrelations $\rho_k=\rho^k$ with $|\rho|<1$ and posterior standard deviation $\sigma_g$, and $S$ draws are kept. Which inefficiency factor $\tau=1+2\sum_{k\ge1}\rho_k$, effective sample size (ESS) and Monte Carlo standard error (MCSE) of the mean are correct?
+- $\tau=\frac{1+\rho^2}{1-\rho^2}$, $\text{ESS}=S\frac{1-\rho^2}{1+\rho^2}$ and $\text{MCSE}=\sigma_g/\sqrt{\text{ESS}}$
+- $\tau=\frac{1+\rho}{1-\rho}$, $\text{ESS}=S\frac{1+\rho}{1-\rho}$ and $\text{MCSE}=\sigma_g/\sqrt{\text{ESS}}$
+- $\tau=\frac{1+\rho}{1-\rho}$, $\text{ESS}=S\frac{1-\rho}{1+\rho}$ and $\text{MCSE}=\sigma_g/\sqrt{\text{ESS}}$
+- $\tau=\frac{1+\rho}{1-\rho}$, $\text{ESS}=S\frac{1-\rho}{1+\rho}$ and $\text{MCSE}=\sigma_g/\text{ESS}$
+<!-- YW5zOjI= -->
+> The geometric series gives $1+2\sum_{k\ge1}\rho^k=1+\frac{2\rho}{1-\rho}=\frac{1+\rho}{1-\rho}$; $\text{ESS}=S/\tau$ and $\text{MCSE}=\sigma_g/\sqrt{\text{ESS}}$. With $S=10{,}000$ and $\rho=0.9$, ESS is about 526. The $\rho^2$ version belongs to Gibbs on a correlated normal, whose autocorrelations are $\rho^{2k}$; multiplying $S$ by $\tau$ makes autocorrelation add information; dividing by ESS instead of its square root confuses a standard error with a variance.
+> Ref: deck class-16, frames "Proposition: the inefficiency factor of an AR(1)-type chain" and "ESS, MCSE, and what a trace tells you"; rules/16_bayesian-capstone.md, Key concepts (Diagnostics); Greenberg Ch. 7

@@ -18,7 +18,7 @@ Q: Under $\mathbb P$ the stock follows $dS=\alpha S\,dt+\sigma S\,dW$ and the ba
 - $V_t=\mathbb E[e^{-r(T-t)}V_T\mid\mathcal F_t]$ under $\mathbb P$, valid because $\alpha$ drops out of the replicating delta hedge
 <!-- YW5zOjI= -->
 > The price is the discounted expectation under an equivalent measure that makes discounted traded prices martingales. Equivalence matters: a measure that ignores $\mathbb P$-possible events can price an arbitrage at zero. $\alpha$ drops out of the price precisely because one changes measure; discounting a $\mathbb P$-expectation at $r$ or at $\alpha$ is wrong for any payoff that is not linear in $S$.
-> Ref: rules/06_girsanov-bsm-greeks.md, Key concepts (Risk-neutral measure); Shreve II (S-II) ch. 5, 5.2
+> Ref: deck class-06, frame "The risk-neutral pricing formula (S-II 5.2.4, p. 218)"; rules/06_girsanov-bsm-greeks.md, Key concepts (Risk-neutral measure); Shreve II (S-II) Ch. 5, 5.2
 
 Q: With $dS=\alpha S\,dt+\sigma S\,dW$ and discount process $D_t=e^{-rt}$, the product rule gives $d(DS)=\sigma DS\,[\Theta\,dt+dW]$. Which $\Theta$ appears, and what must happen to it under the pricing measure?
 - $\Theta=\dfrac{\alpha-r}{\sigma}$; it is absorbed into $d\tilde W=dW+\Theta\,dt$
@@ -27,7 +27,7 @@ Q: With $dS=\alpha S\,dt+\sigma S\,dW$ and discount process $D_t=e^{-rt}$, the p
 - $\Theta=\dfrac{\alpha}{\sigma}$; it is absorbed into $d\tilde W=dW+\Theta\,dt$
 <!-- YW5zOjA= -->
 > $d(DS)=DS[(\alpha-r)dt+\sigma\,dW]=\sigma DS[\frac{\alpha-r}{\sigma}dt+dW]$: the market price of risk is excess return per unit of volatility. Girsanov makes $\tilde W=W+\int\Theta\,du$ a Brownian motion, so $d(DS)=\sigma DS\,d\tilde W$ is a martingale. Dividing by $\sigma^2$ is a units error; omitting $r$ forgets discounting.
-> Ref: rules/06_girsanov-bsm-greeks.md, Key concepts (Girsanov, Risk-neutral measure); Shreve II (S-II) ch. 5, 5.2.3
+> Ref: deck class-06, frame "The stock under the risk-neutral measure (S-II 5.2.2)"; rules/06_girsanov-bsm-greeks.md, Key concepts (Girsanov, Risk-neutral measure); Shreve II (S-II) Ch. 5, 5.2.3
 
 ## formal-setup
 
@@ -38,7 +38,7 @@ Q: For an adapted $\Theta$, which objects define the Girsanov change of measure 
 - $Z_t=\exp(-\int_0^t\Theta\,dW-\tfrac12\int_0^t\Theta^2du)$, $\tilde W_t=W_t+\int_0^t\Theta\,du$, $\tilde{\mathbb P}(A)=\int_AZ_T^{-1}d\mathbb P$
 <!-- YW5zOjE= -->
 > The density must be a positive martingale with mean one, which needs the $-\tfrac12\int\Theta^2$ compensator matching the sign of the stochastic integral; with $-\int\Theta\,dW$ the drift $+\Theta$ is removed from $\tilde W$. The weights multiply $d\mathbb P$ by $Z_T$; $1/Z_T$ is the density of $\mathbb P$ with respect to $\tilde{\mathbb P}$.
-> Ref: rules/06_girsanov-bsm-greeks.md, Key concepts (Girsanov); Shreve II (S-II) ch. 5, Theorem 5.2.3
+> Ref: deck class-06, frame "Definition: the density process and its two lemmas"; rules/06_girsanov-bsm-greeks.md, Key concepts (Girsanov); Shreve II (S-II) Ch. 5, Theorem 5.2.3
 
 Q: A stock pays a continuous dividend yield $q$; rates may be stochastic, with zero-coupon price $P(t,T)$. Which pair (risk-neutral dynamics, futures versus forward) is correct?
 - $dS=(r+q)S\,dt+\sigma S\,d\tilde W$; the futures price equals the forward $S_te^{-q(T-t)}/P(t,T)$ for all rate models
@@ -47,7 +47,7 @@ Q: A stock pays a continuous dividend yield $q$; rates may be stochastic, with z
 - $dS=(r-q)S\,dt+\sigma S\,d\tilde W$; the futures price $\tilde{\mathbb E}_t[S_T]$ equals the forward when rates are deterministic
 <!-- YW5zOjM= -->
 > With dividends reinvested, the total return earns $r$, so the price itself drifts at $r-q$. Futures prices are $\tilde{\mathbb P}$-expectations of $S_T$ (daily settlement), forwards are $S_te^{-q(T-t)}/P(t,T)$; they coincide when rates are deterministic, not in general. Real-world expectations price nothing.
-> Ref: rules/06_girsanov-bsm-greeks.md, Key concepts (Dividends; Forwards vs futures); Shreve II (S-II) ch. 5, 5.5–5.6
+> Ref: deck class-06, frame "Forwards and futures (S-II 5.6)"; rules/06_girsanov-bsm-greeks.md, Key concepts (Dividends; Forwards vs futures); Shreve II (S-II) Ch. 5, 5.5–5.6
 
 ## conditions
 
@@ -58,7 +58,7 @@ Q: For $Z_t=\exp(-\int_0^t\Theta\,dW-\tfrac12\int_0^t\Theta^2du)$ to define a pr
 - Required: $\mathbb E\exp(2\int_0^T\Theta_u^2du)<\infty$; sufficient: $\Theta$ continuous in $t$
 <!-- YW5zOjA= -->
 > $Z$ is always a positive local martingale, hence a supermartingale with $\mathbb EZ_T\le1$; it defines a probability measure only if it is a true martingale, $\mathbb EZ_T=1$. Novikov's condition guarantees that (trivially so for bounded $\Theta$). $\mathbb E\int\Theta^2<\infty$ makes $\int\Theta\,dW$ a martingale, not the exponential.
-> Ref: rules/06_girsanov-bsm-greeks.md, Key concepts (Girsanov) and Common pitfalls; Øksendal (ØK) ch. 8
+> Ref: deck class-06, frame "Proof, step 2: Z is a P-martingale with E Z = 1"; rules/06_girsanov-bsm-greeks.md, Key concepts (Girsanov) and Common pitfalls; Øksendal (ØK) Ch. 8
 
 Q: A portfolio holds $\Delta_t$ shares and invests the rest of its value $X_t$ in the bank at rate $r$. Under $\tilde{\mathbb P}$, $d(DS)=\sigma DS\,d\tilde W$ with $D_t=e^{-rt}$. Which self-financing condition and consequence are correct?
 - $dX=\Delta\,dS$ with no interest; hence $d(DX)=\Delta\,dS$, a martingale only if $\alpha=r$
@@ -67,7 +67,7 @@ Q: A portfolio holds $\Delta_t$ shares and invests the rest of its value $X_t$ i
 - $dX=\Delta\,dS+r(X-\Delta S)\,dt$; hence $d(DX)=\Delta\,dS$, a martingale under $\mathbb P$
 <!-- YW5zOjI= -->
 > Self-financing: gains come from the shares and from interest on the cash $X-\Delta S$. Then $d(DX)=D\,dX-rDX\,dt=\Delta\,d(DS)$, which is a $\tilde{\mathbb P}$-martingale for any adapted $\Delta$; matching it with the martingale representation of $DV$ gives the hedge. Counting interest on the whole $X$ double counts the money spent on shares.
-> Ref: rules/06_girsanov-bsm-greeks.md, Key concepts (Risk-neutral measure); Shreve II (S-II) ch. 5, 5.2.4
+> Ref: deck class-06, frame "Discounted portfolio values are P̃-martingales (S-II 5.2.3)"; rules/06_girsanov-bsm-greeks.md, Key concepts (Risk-neutral measure); Shreve II (S-II) Ch. 5, 5.2.4
 
 ## assumptions
 
@@ -78,7 +78,7 @@ Q: Black–Scholes assumes continuous, frictionless rebalancing. If a hedger at 
 - Its mean is about zero and its standard deviation is about $\sqrt{\pi/4}\,\mathcal V\sigma/\sqrt N$
 <!-- YW5zOjM= -->
 > Each step leaves $\tfrac12\Gamma S^2[(\Delta S/S)^2-\sigma^2\Delta t]$, mean zero with variance $O(\Delta t^2)$; summing $N$ of them gives variance $O(1/N)$, so the error is unbiased with standard deviation $\propto N^{-1/2}$ (Derman–Miller–Park constant $\sqrt{\pi/4}$). Halving it needs four times the rebalances, while frictionless trading is what makes that free.
-> Ref: rules/06_girsanov-bsm-greeks.md, Key concepts (Discrete hedging); Derman, Miller & Park (DE) ch. 6
+> Ref: deck class-06, frame "Discrete hedging, step 2: summing to the N^{-1/2} law"; rules/06_girsanov-bsm-greeks.md, Key concepts (Discrete hedging); Derman, Miller & Park (DE) Ch. 6
 
 Q: With $m$ stocks driven by $d$ Brownian motions, volatilities $\sigma_{ij}$ and rate $R$, the market-price-of-risk equations are $\alpha_i-R=\sum_{j=1}^d\sigma_{ij}\Theta_j$, $i=1,\dots,m$. What does the assumption of as many independent traded risks as Brownian motions buy?
 - A unique solution $\Theta$ only when $m>d$; with $m=d$ the system has no solution, so arbitrage exists
@@ -87,7 +87,7 @@ Q: With $m$ stocks driven by $d$ Brownian motions, volatilities $\sigma_{ij}$ an
 - A diagonal $\sigma_{ij}$, so that each stock is hedged with its own Brownian motion and the rest is noise
 <!-- YW5zOjE= -->
 > Existence of $\Theta$ gives a risk-neutral measure (no arbitrage); uniqueness of $\Theta$ gives a unique $\tilde{\mathbb P}$, which by the second fundamental theorem is completeness. With more Brownian motions than independent traded risks the system is underdetermined: many $\tilde{\mathbb P}$, and some claims cannot be hedged.
-> Ref: rules/06_girsanov-bsm-greeks.md, Key concepts (FTAPs); Shreve II (S-II) ch. 5, 5.4
+> Ref: deck class-06, frame "Several stocks: the market-price-of-risk equations (S-II 5.4.2–5.4.3)"; rules/06_girsanov-bsm-greeks.md, Key concepts (FTAPs); Shreve II (S-II) Ch. 5, 5.4
 
 ## formal-results
 
@@ -98,7 +98,7 @@ Q: Which statement of Girsanov's theorem is correct and complete, with $Z$ and $
 - If $\Theta$ is bounded, then under $\tilde{\mathbb P}$, $\tilde W$ is a martingale but not a Brownian motion, since its law is skewed
 <!-- YW5zOjI= -->
 > The hypotheses are adaptedness and $\mathbb EZ_T=1$. The proof shows $\tilde WZ$ is a $\mathbb P$-martingale, so $\tilde W$ is a $\tilde{\mathbb P}$-martingale, with $[\tilde W,\tilde W]_t=t$; Lévy then makes it a Brownian motion. Quadratic variation is pathwise and null sets are shared by equivalent measures, so volatility does not change.
-> Ref: rules/06_girsanov-bsm-greeks.md, Key concepts (Girsanov); Shreve II (S-II) ch. 5, Theorem 5.2.3
+> Ref: deck class-06, frame "Theorem: Girsanov, one dimension (S-II Theorem 5.2.3, pp. 212–213)"; rules/06_girsanov-bsm-greeks.md, Key concepts (Girsanov); Shreve II (S-II) Ch. 5, Theorem 5.2.3
 
 Q: In the Black–Scholes call $C=Se^{-qT}N(d_1)-Ke^{-rT}N(d_2)$, with constant $r,q,\sigma$, which reading of $N(d_1)$ and $N(d_2)$ is correct?
 - $N(d_2)=\mathbb P(S_T>K)$, the real-world exercise probability, and $N(d_1)$ is that same probability under $\tilde{\mathbb P}$
@@ -107,7 +107,7 @@ Q: In the Black–Scholes call $C=Se^{-qT}N(d_1)-Ke^{-rT}N(d_2)$, with constant 
 - $N(d_2)=\tilde{\mathbb P}(S_T>K)$, and $N(d_1)$ is the same probability under the measure with the stock as numéraire
 <!-- YW5zOjM= -->
 > $N(d_2)$ is the risk-neutral (bank-account numéraire) probability of exercise; $N(d_1)$ is that probability under the stock measure, which is why $\Delta=e^{-qT}N(d_1)$. With deterministic rates the $T$-forward measure coincides with $\tilde{\mathbb P}$, so it gives $N(d_2)$ again. Neither is a real-world forecast: $\alpha$ is absent from both.
-> Ref: rules/06_girsanov-bsm-greeks.md, Key concepts (BSM formula) and Common pitfalls; Shreve II (S-II) ch. 5, 5.5
+> Ref: deck class-06, frame "BSM by expectation, step 3: the formula and what its terms mean"; rules/06_girsanov-bsm-greeks.md, Key concepts (BSM formula) and Common pitfalls; Shreve II (S-II) Ch. 5, 5.5
 
 ## empirics
 
@@ -118,7 +118,7 @@ Q: A long option is priced and delta-hedged at implied volatility $\sigma_I$ whi
 - P&L $\approx\int_0^Te^{-rt}\Delta_tS_t(\sigma_R-\sigma_I)\,dt$; regress $\ln\operatorname{sd}(\text{P\&L})$ on $\ln N$ on one historical path, slope near $-\tfrac12$
 <!-- YW5zOjA= -->
 > From the PDE in Greeks, each instant earns $\tfrac12\Gamma S^2$ times realised minus implied variance: long gamma wins when $\sigma_R>\sigma_I$, and the P&L depends on where $\Gamma$ was large along the path. The scaling test needs many simulated paths per $N$ (one path gives no standard deviation) and targets the $N^{-1/2}$ law.
-> Ref: rules/06_girsanov-bsm-greeks.md, Key concepts (BS PDE in Greeks; Discrete hedging); Derman, Miller & Park (DE) ch. 5–6
+> Ref: deck class-06, frame "Empirical side 4: measuring hedging error and attributing P&L"; rules/06_girsanov-bsm-greeks.md, Key concepts (BS PDE in Greeks; Discrete hedging); Derman, Miller & Park (DE) Ch. 5–6
 
 Q: A lab must validate analytic Greeks and an implied-volatility solver for a call with $C(\sigma)$ increasing in $\sigma$. Which plan is correct?
 - One-sided differences with the smallest step the machine allows; Newton from any start, since $C$ is monotone in $\sigma$
@@ -127,4 +127,4 @@ Q: A lab must validate analytic Greeks and an implied-volatility solver for a ca
 - Compare each Greek with a second analytic formula; Newton without bounds, since $\max(Se^{-qT}-Ke^{-rT},0)<C$ always holds
 <!-- YW5zOjE= -->
 > Central differences avoid one-sided bias, and a moderate step avoids cancellation; relative errors make the test scale-free. Monotonicity ($\mathcal V>0$) gives a unique root, but Newton can overshoot when $\mathcal V$ is tiny (deep in or out of the money, short expiry), so a bracketed Brent step is the fallback. Market quotes must also be checked against the no-arbitrage bounds before solving.
-> Ref: rules/06_girsanov-bsm-greeks.md, Key concepts (Implied volatility) and Common pitfalls; Duffy (DU) Appendix 2
+> Ref: deck class-06, frame "Python: every Greek in closed form, and a finite-difference test"; rules/06_girsanov-bsm-greeks.md, Key concepts (Implied volatility) and Common pitfalls; Duffy (DU) Appendix 2
